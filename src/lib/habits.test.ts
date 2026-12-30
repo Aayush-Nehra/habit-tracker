@@ -8,6 +8,7 @@ import {
   dateKey,
   DEFAULT_STATE,
   editHabit,
+  finishOnboarding,
   formatTime,
   hydrate,
   lastDays,
@@ -247,5 +248,37 @@ describe('review fixes', () => {
     expect(state.habits[0].log).toEqual({});
     expect(state.habits[0].target).toBe(1);
     expect(state.challenge).toBeNull();
+  });
+});
+
+describe('finishOnboarding', () => {
+  const EMPTY_NEW = { name: '', emoji: '🌱', kind: 'daily' as const, target: 1, reminder: null };
+  const input = { ...EMPTY_NEW, name: 'Read' };
+
+  it('creates the habit and starts a 3-day challenge when asked', () => {
+    const s = finishOnboarding(DEFAULT_STATE, input, true, true, TODAY);
+    expect(s.habits).toHaveLength(1);
+    expect(s.challenge).toEqual({ length: 3, startDate: TODAY });
+    expect(s.settings).toMatchObject({ onboarded: true, reminders: true });
+  });
+
+  it('creates the habit without a challenge when skipped', () => {
+    const s = finishOnboarding(DEFAULT_STATE, input, false, false, TODAY);
+    expect(s.habits).toHaveLength(1);
+    expect(s.challenge).toBeNull();
+  });
+
+  it('lets the user do nothing: no habit, no challenge, no reminders', () => {
+    for (const first of [null, { ...input, name: '   ' }]) {
+      const s = finishOnboarding(DEFAULT_STATE, first, true, true, TODAY);
+      expect(s.habits).toHaveLength(0);
+      expect(s.challenge).toBeNull();
+      expect(s.settings).toMatchObject({ onboarded: true, reminders: false });
+    }
+  });
+
+  it('is a no-op once onboarding is finished (double tap)', () => {
+    const once = finishOnboarding(DEFAULT_STATE, input, false, true, TODAY);
+    expect(finishOnboarding(once, input, false, true, TODAY)).toBe(once);
   });
 });

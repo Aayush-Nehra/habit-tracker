@@ -8,6 +8,7 @@ import { SectionHeader } from '@/components/ui/section-header';
 import { useDateLabel } from '@/hooks/use-date-label';
 import { useHabits } from '@/hooks/use-habits';
 import { announce } from '@/lib/a11y';
+import { confirmDestructive } from '@/lib/confirm';
 import { challengeStatus, isMet, nextLogState, type Habit } from '@/lib/habits';
 
 /**
@@ -25,7 +26,7 @@ function tapAnnouncement(habit: Habit, today: string): string | null {
 /** Screen 1 of 6: the core loop lives here. The "+" action is in the native header (see `_layout.tsx`). */
 export default function TodayScreen() {
   const dateLabel = useDateLabel();
-  const { habits, today, challenge, badges, logHabit, startChallenge } = useHabits();
+  const { habits, today, challenge, badges, logHabit, startChallenge, endChallenge } = useHabits();
 
   const todo = habits.filter((h) => !isMet(h, today));
   const done = habits.filter((h) => isMet(h, today));
@@ -70,6 +71,14 @@ export default function TodayScreen() {
           status={status}
           lastBadge={lastBadge}
           onStart={startChallenge}
+          onEnd={() =>
+            confirmDestructive({
+              title: 'End this challenge?',
+              message: 'Your habits and history stay. You can start a new challenge any time.',
+              confirmLabel: 'End challenge',
+              onConfirm: endChallenge,
+            })
+          }
         />
       </TodaySummary>
 

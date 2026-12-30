@@ -76,7 +76,7 @@ Navigation (6 screens; rewards are overlays, not screens):
 
 ```
 Root Stack (src/app/_layout.tsx, Stack.Protected on settings.onboarded)
- |- onboarding
+ |- onboarding                   4 steps in one route, every choice optional ("Skip setup" on welcome, "Skip for now" on the habit step): welcome, how it works, first habit, final (challenge switch + reminders)
  |- (tabs)                       Tabs, headerShown: false
  |   |- (today)/index            own Stack, large title, "+" header button
  |   |- (insights)/insights      own Stack, large title
@@ -92,7 +92,7 @@ Layering rules that the code follows:
   `lib/habits.ts` (`isMet`, `currentStreak`, `dayScore`, `challengeStatus`, ...). It does not
   persist anything itself.
 - State changes only through `useHabits()` actions (`logHabit`, `addHabit`, `updateHabit`,
-  `deleteHabit`, `startChallenge`, `updateSettings`, `completeOnboarding`, `resetAll`).
+  `deleteHabit`, `startChallenge`, `endChallenge`, `updateSettings`, `completeOnboarding`, `resetAll`).
 - Components under `components/ui/` know nothing about habits; they take plain props and read only
   the theme.
 - `lib/` never imports React components; `lib/habits.ts` imports nothing from React or native.
@@ -173,7 +173,7 @@ Don't use these for: anything tied to habits (put it in `components/habits/`), o
 |---|---|---|---|
 | `HabitCard` | `habit-card.tsx` | `habit`, `today`, `onLog`, `onOpen` | One Today row. Contains the check button (checkbox for `daily`, button for `count`), "Done" pill, streak, progress. |
 | `TodaySummary` | `today-summary.tsx` | `dateLabel`, `done`, `total`, `children?` | The Today card: progress block (one screen-reader stop) + children (the challenge). |
-| `ChallengeCard` | `challenge-card.tsx` | `challenge`, `status`, `lastBadge`, `onStart` | Content for idle / paused / active challenge. Meant to sit **inside** `TodaySummary`. |
+| `ChallengeCard` | `challenge-card.tsx` | `challenge`, `status`, `lastBadge`, `onStart`, `onEnd` | Content for idle / paused / active challenge. Meant to sit **inside** `TodaySummary`. |
 | `HabitForm` | `habit-form.tsx` | `value: NewHabit`, `onChange`, `onSubmit?`, `showReminder?` | Shared by `onboarding.tsx` and `habit-editor.tsx`. Also exports `EMOJIS`, `SUGGESTIONS`, `EMPTY_HABIT`. |
 | `ConsistencyChart` | `consistency-chart.tsx` | `habits`, `today`, `days?: 7 \| 14 \| 30` | Bars + text summary; exports `ChartRange`. |
 | `Heatmap` | `heatmap.tsx` | `habit`, `today`, `weeks?` | Per-habit calendar grid, legend, expandable day list. |
@@ -437,7 +437,7 @@ redesign actually consolidated):
 - It carries accessibility behaviour that must be identical everywhere (`Stepper`, `SegmentedControl`).
 
 Keep it inside the screen/feature when it is used once and tied to that screen's data
-(`SuggestionCard` in `onboarding.tsx`).
+(`SuggestionCard` and `TipRow` in `onboarding.tsx`).
 
 ---
 

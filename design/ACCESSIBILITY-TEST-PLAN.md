@@ -18,11 +18,16 @@ Use a fresh install, then a second pass with 4+ habits (daily and count), a runn
 about two weeks of history (log some days, skip some).
 
 ## 1. Onboarding
-- [ ] "Step 1 of 2" is read as one item; the title is announced as a heading.
-- [ ] The three suggestion cards are announced as radio buttons ("Drink water, 4 times a day, selected").
+- [ ] "Step N of 5" is read as one item; each title is announced as a heading.
+- [ ] Each "How it works" row is read as one item (title, then explanation); its emoji is not read aloud.
+- [ ] The suggestion cards are announced as radio buttons ("Drink water, 4 times a day, selected").
 - [ ] The decorative emoji in titles are not read aloud.
-- [ ] "Start my 3-day challenge" is disabled until a name exists (announced as dimmed/disabled).
-- [ ] Step 2: both buttons visible without scrolling at 100% text; reachable at 200%.
+- [ ] "Continue" on the habit step is disabled until a name exists (announced as dimmed/disabled).
+- [ ] Final step: the "Start a 3-day challenge" switch is announced with its state; turning it off leaves Today showing the challenge start card.
+- [ ] "Skip setup" (welcome) and "Skip for now" (habit step) are announced with their hints and land on Today with the empty state.
+- [ ] Today: "End challenge" asks for confirmation and leaves habits and history intact.
+- [ ] "Back" returns to the previous step and keeps the chosen habit.
+- [ ] Reminders step: buttons visible without scrolling at 100% text; reachable at 200%.
 
 ## 2. Today
 - [ ] Large title collapses on scroll (iOS). The "+" header button is announced as "New habit".

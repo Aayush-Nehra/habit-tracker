@@ -15,12 +15,15 @@ export function ChallengeCard({
   status,
   lastBadge,
   onStart,
+  onEnd,
 }: {
   challenge: Challenge | null;
   status: ChallengeStatus | null;
   /** Longest tier already earned, to suggest the next one. */
   lastBadge: number | null;
   onStart: (length: number) => void;
+  /** Drops the active or paused challenge. The caller confirms first. */
+  onEnd: () => void;
 }) {
   const theme = useTheme();
 
@@ -57,6 +60,7 @@ export function ChallengeCard({
           label={`Restart ${challenge.length}-day challenge`}
           onPress={() => onStart(challenge.length)}
         />
+        <Button variant="destructive" label="End challenge" onPress={onEnd} />
       </View>
     );
   }
@@ -88,6 +92,7 @@ export function ChallengeCard({
           ? 'Finish every habit today to start the streak.'
           : `${remaining} more perfect ${remaining === 1 ? 'day' : 'days'} to earn the badge.`}
       </ThemedText>
+      <Button variant="destructive" label="End challenge" onPress={onEnd} />
     </View>
   );
 }

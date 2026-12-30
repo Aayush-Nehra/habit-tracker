@@ -281,6 +281,33 @@ export function editHabit(habit: Habit, input: NewHabit, today: string): Habit {
 }
 
 /**
+ * Ends onboarding. Every choice is optional: with no usable habit nothing is created and no
+ * challenge starts (a challenge needs a habit). Does nothing if onboarding already finished, so a
+ * double tap cannot add the habit twice.
+ */
+export function finishOnboarding(
+  state: AppState,
+  first: NewHabit | null,
+  remindersGranted: boolean,
+  withChallenge: boolean,
+  today: string,
+): AppState {
+  if (state.settings.onboarded) return state;
+  const habit = first && first.name.trim() ? createHabit(first, today) : null;
+  const hasHabit = habit !== null;
+  return {
+    ...state,
+    habits: habit ? [...state.habits, habit] : state.habits,
+    challenge: hasHabit && withChallenge ? { length: 3, startDate: today } : null,
+    settings: {
+      ...state.settings,
+      onboarded: true,
+      reminders: hasHabit && remindersGranted,
+    },
+  };
+}
+
+/**
  * After an undo: if today's challenge badge was earned by a completion that no longer holds,
  * revoke it and restore the challenge.
  */

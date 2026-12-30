@@ -8,6 +8,7 @@ import {
   LEGACY_STORAGE_KEY,
   STORAGE_KEY,
   challengeStatus,
+  finishOnboarding,
   createHabit,
   currentStreak,
   dateKey,
@@ -47,9 +48,11 @@ type HabitsContextValue = AppState & {
   logHabit: (id: string) => void;
   deleteHabit: (id: string) => void;
   startChallenge: (length: number) => void;
+  /** Drops the active challenge (no badge); habits and history are untouched. */
+  endChallenge: () => void;
   updateSettings: (patch: Partial<Settings>) => void;
-  /** Creates the first habit, kicks off the 3-day challenge and ends onboarding. */
-  completeOnboarding: (first: NewHabit, remindersGranted: boolean) => void;
+  /** Ends onboarding. `first` may be null (skipped); a challenge only starts if there is a habit. */
+  completeOnboarding: (first: NewHabit | null, remindersGranted: boolean, startChallenge?: boolean) => void;
   resetAll: () => void;
 };
 
@@ -181,14 +184,10 @@ export function HabitsProvider({ children }: { children: ReactNode }) {
     deleteHabit: (id) => apply((s) => ({ ...s, habits: s.habits.filter((h) => h.id !== id) })),
     startChallenge: (length) =>
       apply((s) => ({ ...s, challenge: { length, startDate: today } })),
+    endChallenge: () => apply((s) => ({ ...s, challenge: null })),
     updateSettings: (patch) => apply((s) => ({ ...s, settings: { ...s.settings, ...patch } })),
-    completeOnboarding: (first, remindersGranted) =>
-      apply((s) => ({
-        ...s,
-        habits: [...s.habits, createHabit(first, today)],
-        challenge: { length: 3, startDate: today },
-        settings: { ...s.settings, onboarded: true, reminders: remindersGranted },
-      })),
+    completeOnboarding: (first, remindersGranted, withChallenge = true) =>
+      apply((s) => finishOnboarding(s, first, remindersGranted, withChallenge, today)),
     resetAll: () => {
       setCelebration(null);
       apply(() => ({ ...DEFAULT_STATE, settings: { ...DEFAULT_STATE.settings } }));
